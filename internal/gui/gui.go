@@ -69,6 +69,9 @@ type guiApp struct {
 	searchRows       *ui.Signal[[]sourceSearchRow]
 	selectedSearch   *ui.Signal[string]
 	searchMsg        *ui.Signal[string]
+	settingsMsg      *ui.Signal[string]
+	serviceStatus    *ui.Signal[string]
+	serviceBusy      *ui.Signal[bool]
 
 	softwareView     *ui.Signal[int]
 	upgradeRows      *ui.Signal[[]softwareUpgradeRow]
@@ -154,6 +157,9 @@ func newGUIApp() *guiApp {
 		searchRows:        ui.NewSignalFunc([]sourceSearchRow{}, nil),
 		selectedSearch:    ui.NewSignal(""),
 		searchMsg:         ui.NewSignal("输入软件名称搜索（大小写不敏感）；双击结果填入，或选中后直接安装。"),
+		settingsMsg:       ui.NewSignal("配置修改会在保存后立即生效；所有配置也可通过资源管理器直接编辑文件。"),
+		serviceStatus:     ui.NewSignal("尚未检查管理员服务状态（可选服务）。"),
+		serviceBusy:       ui.NewSignal(false),
 		softwareView:      ui.NewSignal(0),
 		upgradeRows:       ui.NewSignalFunc([]softwareUpgradeRow{}, nil),
 		selectedUpgrades:  ui.NewSet[string](),
@@ -228,8 +234,8 @@ func (a *guiApp) view() {
 			ui.Spacer()
 			ui.Text(a.status).Style(smallStyle)
 		})
-		ui.Tabs(a.tab, "软件管理", "升级与工具链", "清理中心", "深度清理", "磁盘分析", "规则与审计")
-		ui.TabPanels(a.tab, a.softwarePane, a.upgradePane, a.cleanupPane, a.deepPane, a.diskPane, a.rulesPane)
+		ui.Tabs(a.tab, "软件管理", "升级与工具链", "清理中心", "深度清理", "磁盘分析", "规则与审计", "设置与配置")
+		ui.TabPanels(a.tab, a.softwarePane, a.upgradePane, a.cleanupPane, a.deepPane, a.diskPane, a.rulesPane, a.settingsPane)
 		a.dialogs()
 	})
 	a.startup(c)

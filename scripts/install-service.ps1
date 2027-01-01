@@ -13,9 +13,13 @@ try {
     }
     Add-Content -Path $log -Value 'elevated=yes'
 
-    $exe = Join-Path $PSScriptRoot '..\bin\unistore.exe'
+    # Release zip layout: unistore.exe next to scripts\; dev layout: ..\bin\unistore.exe.
+    $exe = Join-Path $PSScriptRoot '..\unistore.exe'
     if (-not (Test-Path $exe)) {
-        throw "missing exe: $exe"
+        $exe = Join-Path $PSScriptRoot '..\bin\unistore.exe'
+    }
+    if (-not (Test-Path $exe)) {
+        throw "missing unistore.exe: checked ..\unistore.exe (release layout) and ..\bin\unistore.exe (dev layout)"
     }
     $exe = (Resolve-Path $exe).Path
     $binPath = '"' + $exe + '" service run'

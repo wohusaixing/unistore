@@ -53,10 +53,10 @@ try {
     }
     $tabs = @(Refs $snap 'tab')
     Write-Output ("TABS=" + $tabs.Count + " ROWS=" + $rows.Count)
-    if ($tabs.Count -lt 9) {
+    if ($tabs.Count -lt 10) {
         Write-Output '--- installed snapshot ---'
         Write-Output $snap
-        throw "expected 9 tabs (6 top + 3 software sub-tabs), got $($tabs.Count)"
+        throw "expected 10 tabs (7 top + 3 software sub-tabs), got $($tabs.Count)"
     }
     if ($rows.Count -lt 1) {
         Write-Output '--- installed snapshot ---'
@@ -81,7 +81,7 @@ try {
     # Switch to the third software sub-tab: Sources & Install.
     $snap = Invoke-Auto @('snapshot', '-i')
     $tabs = @(Refs $snap 'tab')
-    [void](Invoke-Auto @('press', $tabs[8], '--settle'))
+    [void](Invoke-Auto @('press', $tabs[9], '--settle'))
     $srcSnap = Invoke-Auto @('snapshot', '-i')
     $srcRows = @(Refs $srcSnap 'row')
     $srcButtons = @(Refs $srcSnap 'button')

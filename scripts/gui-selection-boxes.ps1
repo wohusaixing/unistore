@@ -55,8 +55,8 @@ try {
     Write-Output (Invoke-Auto @('open', '--socket', $port)).Trim()
     $snap = Invoke-Auto @('snapshot', '-i')
     $tabs = @(Refs $snap 'tab')
-    if ($tabs.Count -lt 9) { Write-Output $snap; throw "expected 9 tabs, got $($tabs.Count)" }
-    [void](Invoke-Auto @('press', $tabs[7], '--settle')) # 可升级软件
+    if ($tabs.Count -lt 10) { Write-Output $snap; throw "expected 10 tabs, got $($tabs.Count)" }
+    [void](Invoke-Auto @('press', $tabs[8], '--settle')) # 可升级软件
 
     $snap = Invoke-Auto @('snapshot', '-i')
     $check = RefByLine $snap 'button' '检查软件更新'
@@ -117,7 +117,7 @@ try {
     $tabs = @(Refs (Invoke-Auto @('snapshot', '-i')) 'tab')
     [void](Invoke-Auto @('press', $tabs[0], '--settle')) # 软件管理
     $tabs = @(Refs (Invoke-Auto @('snapshot', '-i')) 'tab')
-    [void](Invoke-Auto @('press', $tabs[8], '--settle')) # 来源与安装
+    [void](Invoke-Auto @('press', $tabs[9], '--settle')) # 来源与安装
     $srcSnap = Invoke-Auto @('snapshot', '-i')
     $ghHeader = RefByLine $srcSnap 'button' '全选或取消全选'
     $ghRowButtons = @(Invoke-Auto @('snapshot', '-i') | Select-String -Pattern '\[button\] "选择 ' | Measure-Object).Count

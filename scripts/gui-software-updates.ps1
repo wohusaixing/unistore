@@ -47,13 +47,13 @@ try {
     Write-Output (Invoke-Auto @('open', '--socket', $port)).Trim()
     $snap = Invoke-Auto @('snapshot', '-i')
     $tabs = @(Refs $snap 'tab')
-    # 6 top-level tabs, then 2 nested software tabs: [6] installed, [7] upgradable.
-    if ($tabs.Count -lt 8) {
+    # 7 top-level tabs, then 3 software sub-tabs: [7] installed, [8] upgradable, [9] sources.
+    if ($tabs.Count -lt 10) {
         Write-Output '--- initial snapshot ---'
         Write-Output $snap
-        throw "expected at least 8 tabs (top + software sub-tabs), got $($tabs.Count)"
+        throw "expected at least 10 tabs (top + software sub-tabs), got $($tabs.Count)"
     }
-    [void](Invoke-Auto @('press', $tabs[7], '--settle'))
+    [void](Invoke-Auto @('press', $tabs[8], '--settle'))
 
     $snap = Invoke-Auto @('snapshot', '-i')
     $buttons = @(Refs $snap 'button')

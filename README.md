@@ -58,7 +58,7 @@ UniStore is a Windows software manager and disk cleaner with a native Go GUI, CL
 
 ### 三种入口
 
-- **GUI**：MyGo 原生界面（Go + GPU 绘制，无 WebView / 前端构建）；顶部 6 个页签：软件管理、升级与工具链、清理中心、深度清理、磁盘分析、规则与审计。
+- **GUI**：MyGo 原生界面（Go + GPU 绘制，无 WebView / 前端构建）；顶部 7 个页签：软件管理、升级与工具链、清理中心、深度清理、磁盘分析、规则与审计、设置与配置。
 - **CLI**：`unistore help`。
 - **MCP**：`unistore mcp`（stdio），让 AI 助手复用同一套安装、卸载、清理、审计服务。
 
@@ -118,11 +118,34 @@ unistore.exe empty-scan --root "$env:USERPROFILE\Projects"
 unistore.exe recycle-empty --dry-run
 ```
 
-## 数据与配置
+## 设置与配置
 
-- 用户数据 / 审计 / 升级状态 / 官网源配置：`%LOCALAPPDATA%\BC-UniStore`（沿用历史目录名以兼容旧版本）。
-  - 自定义官网源：`%LOCALAPPDATA%\BC-UniStore\sources\official-sites.json`，也可在 GUI 的“来源与安装”页直接编辑并保存。
-- 可选管理员服务数据：`%ProgramData%\BC-UniStore\service`。
+GUI 的 **“设置与配置”** 页签提供常用配置入口，不需要手动寻找配置文件：
+
+- 查看当前用户数据目录、规则配置文件、审计日志、官网源配置文件路径，并一键在资源管理器中打开。
+- 在界面中直接编辑/保存/热重载 `official-sites.json`（自定义官网源），或恢复默认（清空自定义源）。
+- 查看自定义清理规则数量、重新加载规则，或跳转到“规则与审计”页进行可视化添加/删除/启停。
+- 检查**可选管理员服务**状态，并按需安装并启动或卸载（会触发 Windows UAC 确认）。
+
+关于 `BC-UniStore` 目录名：它是最初开发时沿用下来的历史兼容名。为避免升级后丢失已有配置、审计与备份，当前版本继续沿用该目录；它不是运行依赖，也不影响功能。
+
+| 位置 | 用途 |
+| --- | --- |
+| `%LOCALAPPDATA%\BC-UniStore` | 用户数据根目录：审计、升级状态、官网源配置、清理规则/扫描记录 |
+| `%LOCALAPPDATA%\BC-UniStore\sources\official-sites.json` | 自定义官网源 manifest（也可在 GUI 内编辑） |
+| `%ProgramData%\BC-UniStore\service` | 可选管理员服务的私有数据（注册表备份/扫描等） |
+
+### 可选管理员服务
+
+普通用户级安装、升级、卸载与清理**不需要**管理员服务。只有机器级操作（HKLM 注册表、Program Files、系统级清理等）才需要它。安装后它以 `LocalSystem` 运行，避免每次都弹出 UAC；安装/卸载会触发一次 Windows UAC 确认，卸载服务时默认保留 `%ProgramData%\BC-UniStore\service` 中的备份数据。
+
+可在 GUI“设置与配置”页检查状态并按需操作，也可在管理员 PowerShell 中手动运行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install-service.ps1
+.\unistore.exe service status
+powershell -ExecutionPolicy Bypass -File scripts\uninstall-service.ps1
+```
 
 ## 架构
 
