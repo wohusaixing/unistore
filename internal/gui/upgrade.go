@@ -57,7 +57,10 @@ func (a *guiApp) upgradePane() {
 			case 4:
 				ui.Text(t.Latest)
 			case 5:
-				label, style := toolchainStatusLabel(t, a.toolchainActive.Get())
+				// The active upgrade is shown by toolchainProgress; reading
+				// toolchainActive here would read a signal once during cell
+				// construction (MyGo warning) and never update.
+				label, style := toolchainStatusLabel(t, "")
 				ui.Text(label).Style(style)
 			case 6:
 				text := t.UpgradeCommand
@@ -69,7 +72,7 @@ func (a *guiApp) upgradePane() {
 				}
 				ui.Text(text).Style(s.NoWrap(true))
 			}
-		}).SelectMany(a.selectedTools).HeaderCell(selectionHeaderCell(a.selectedTools, a.toolSelectionIDs)).RowLabel(func(t toolchain.Status) string { return t.Name }).Label("工具链与 CLI").Style(fillList)
+		}).SelectMany(a.selectedTools).HeaderCell(selectionHeaderCell(a.selectedTools, a.toolSelectionIDs)).RowLabel(func(t toolchain.Status) string { return t.Name }).Label("工具链与 CLI").Style(fillList).Scrollbars(true).ScrollbarAxes(true, true)
 		ui.Text(a.toolchainProgress).Style(s.Of(s.FontSize(13), s.FontWeight(s.Bold), s.TextColor(s.Palette.Accent)))
 		ui.Row().Style(rowStyle).Children(func() {
 			ui.Text("升级日志（实时）").Style(sectionStyle)

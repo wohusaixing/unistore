@@ -92,7 +92,11 @@ func (a *guiApp) iconSignal(app inventory.App) *ui.Signal[ui.ImageSource] {
 // sourceInstallPane is the third software sub-tab: it makes every supported
 // install/upgrade source visible and usable without memorizing commands.
 func (a *guiApp) sourceInstallPane() {
-	ui.Column().Style(s.Of(s.Grow(1), s.Height(0), s.Gap(10))).Children(func() {
+	ui.ScrollView().Style(s.Of(s.Grow(1), s.Height(0))).Children(a.sourceInstallContent)
+}
+
+func (a *guiApp) sourceInstallContent() {
+	ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(10))).Children(func() {
 		ui.Row().Style(rowStyle).Children(func() {
 			ui.Text("安装 / 升级来源").Style(sectionStyle)
 			ui.Segmented(a.installSource, "Winget", "GitHub Releases", "官网源")
@@ -108,6 +112,39 @@ func (a *guiApp) sourceInstallPane() {
 			ui.Spacer()
 			ui.Text("Winget：包 ID；GitHub Releases：zip/exe/msi 自动选择；官网源：manifest 下载并回读版本").Style(smallStyle)
 		})
+		ui.Row().Style(rowStyle).Children(func() {
+			ui.Text("按名称搜索").Style(smallStyle)
+			ui.TextInput(a.sourceQuery).Placeholder("输入软件名称，大小写不敏感").Style(inputWide)
+			ui.Button("搜索").OnClick(func() { a.searchSources(ui.Current()) })
+			ui.Button("安装 / 升级所选结果").OnClick(func() { a.installSelectedSearch(ui.Current()) })
+			ui.Spacer()
+			ui.Text(a.searchMsg).Style(smallStyle)
+		})
+		ui.Table(a.searchRows, func(row sourceSearchRow) string { return row.Key }, []ui.TableColumn{
+			{Title: "名称", Sortable: true},
+			{Title: "来源", Width: 80},
+			{Title: "ID / 仓库", Width: 260, Sortable: true},
+			{Title: "版本 / 说明", Sortable: true},
+		}, func(row sourceSearchRow, col int) {
+			switch col {
+			case 0:
+				ui.Text(row.Name).Style(s.NoWrap(true))
+			case 1:
+				ui.Text(row.Kind)
+			case 2:
+				ui.Text(row.ID).Style(s.NoWrap(true))
+			case 3:
+				text := row.Version
+				if row.Detail != "" {
+					if text != "" {
+						text += " · "
+					}
+					text += row.Detail
+				}
+				ui.Text(text).Style(s.NoWrap(true))
+			}
+		}).Select(a.selectedSearch).RowLabel(func(row sourceSearchRow) string { return row.Name }).Label("来源搜索结果").Style(s.Of(s.Height(112), s.Width(s.Fill))).Scrollbars(true).ScrollbarAxes(true, true).
+			OnActivate(func(row sourceSearchRow) { a.applySearchResult(row) })
 		ui.Text(a.softwareMessage).Style(smallStyle)
 		ui.Row().Style(rowStyle).Children(func() {
 			ui.Text("GitHub Releases 已安装").Style(sectionStyle)
@@ -138,7 +175,7 @@ func (a *guiApp) sourceInstallPane() {
 			case 5:
 				ui.Text(row.InstallDir).Style(s.NoWrap(true))
 			}
-		}).SelectMany(a.selectedGithub).HeaderCell(selectionHeaderCell(a.selectedGithub, a.githubSelectionIDs)).RowLabel(func(row githubSourceRow) string { return row.Repo }).Label("GitHub 已安装软件").Style(s.Of(s.Height(104), s.Width(s.Fill))).
+		}).SelectMany(a.selectedGithub).HeaderCell(selectionHeaderCell(a.selectedGithub, a.githubSelectionIDs)).RowLabel(func(row githubSourceRow) string { return row.Repo }).Label("GitHub 已安装软件").Style(s.Of(s.Height(92), s.Width(s.Fill))).Scrollbars(true).ScrollbarAxes(true, true).
 			OnActivate(func(row githubSourceRow) {
 				a.installSource.Set(1)
 				a.installID.Set(row.Repo)

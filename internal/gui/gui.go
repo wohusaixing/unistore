@@ -65,6 +65,10 @@ type guiApp struct {
 	selectedGithub   *ui.Set[string]
 	officialRows     *ui.Signal[[]officialSourceRow]
 	customSourceJSON *ui.Signal[string]
+	sourceQuery      *ui.Signal[string]
+	searchRows       *ui.Signal[[]sourceSearchRow]
+	selectedSearch   *ui.Signal[string]
+	searchMsg        *ui.Signal[string]
 
 	softwareView     *ui.Signal[int]
 	upgradeRows      *ui.Signal[[]softwareUpgradeRow]
@@ -146,6 +150,10 @@ func newGUIApp() *guiApp {
 		selectedGithub:    ui.NewSet[string](),
 		officialRows:      ui.NewSignalFunc([]officialSourceRow{}, nil),
 		customSourceJSON:  ui.NewSignal("{\n  \"manifests\": []\n}\n"),
+		sourceQuery:       ui.NewSignal(""),
+		searchRows:        ui.NewSignalFunc([]sourceSearchRow{}, nil),
+		selectedSearch:    ui.NewSignal(""),
+		searchMsg:         ui.NewSignal("输入软件名称搜索（大小写不敏感）；双击结果填入，或选中后直接安装。"),
 		softwareView:      ui.NewSignal(0),
 		upgradeRows:       ui.NewSignalFunc([]softwareUpgradeRow{}, nil),
 		selectedUpgrades:  ui.NewSet[string](),
@@ -237,7 +245,6 @@ func (a *guiApp) startup(c *ui.Context) {
 }
 
 func (a *guiApp) loadApps(c *ui.Context) {
-	a.status.Set("正在读取已安装软件、来源与图标 …")
 	go func() {
 		apps, err := a.core.Software.List()
 		if err != nil {
@@ -367,7 +374,7 @@ func (a *guiApp) installedAppsPane() {
 				}
 				ui.Text(location).Style(s.NoWrap(true))
 			}
-		}).SelectMany(a.selectedApps).HeaderCell(selectionHeaderCell(a.selectedApps, a.appSelectionIDs)).RowLabel(func(app inventory.App) string { return app.Name }).Label("已安装软件").Style(fillList).
+		}).SelectMany(a.selectedApps).HeaderCell(selectionHeaderCell(a.selectedApps, a.appSelectionIDs)).RowLabel(func(app inventory.App) string { return app.Name }).Label("已安装软件").Style(fillList).Scrollbars(true).ScrollbarAxes(true, true).
 			OnActivate(func(app inventory.App) {
 				a.selectedApps.Clear()
 				a.selectedApps.Add(app.ID)
