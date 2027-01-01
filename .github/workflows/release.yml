@@ -1,0 +1,67 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: release
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Test
+        shell: pwsh
+        run: go test ./... -count=1 -p 1
+
+      - name: Vet
+        shell: pwsh
+        run: go vet ./...
+
+      - name: Build release binary
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $version = $env:TAG.TrimStart('v')
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          go build -trimpath -ldflags "-s -w -X unistore/internal/cli.Version=$version" -o dist/unistore.exe .
+          ./dist/unistore.exe version
+
+      - name: Package release
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $pkgName = "unistore-$env:TAG-windows-amd64"
+          $pkg = "dist/$pkgName"
+          New-Item -ItemType Directory -Force -Path $pkg | Out-Null
+          Copy-Item dist/unistore.exe "$pkg/unistore.exe"
+          Copy-Item -Path README.md, LICENSE, CONTRIBUTING.md, SECURITY.md -Destination $pkg
+          Copy-Item -Path docs -Destination "$pkg/docs" -Recurse
+          Copy-Item -Path scripts -Destination "$pkg/scripts" -Recurse
+          $zip = "dist/$pkgName.zip"
+          Compress-Archive -Path "$pkg/*" -DestinationPath $zip -Force
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  $pkgName.zip" | Set-Content -Path dist/SHA256SUMS.txt -Encoding ascii
+          Get-Content dist/SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create $env:TAG dist/*.zip dist/SHA256SUMS.txt --title "UniStore $env:TAG" --generate-notes
