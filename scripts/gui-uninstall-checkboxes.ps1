@@ -66,7 +66,7 @@ try {
     $header = RefByLine $snap 'button' '全选或取消全选'
     $tabs = @(Refs $snap 'tab')
     Write-Output ("TABS=" + $tabs.Count + " ROWS=" + $rows.Count + " ROW_CHECKBOXES=" + $rowButtons.Count + " HEADER=" + $header)
-    if ($tabs.Count -lt 9 -or $rows.Count -lt 1 -or $rowButtons.Count -lt 1 -or -not $header) {
+    if ($tabs.Count -lt 10 -or $rows.Count -lt 1 -or $rowButtons.Count -lt 1 -or -not $header) {
         Write-Output $snap
         throw 'installed table checkbox column or header missing'
     }

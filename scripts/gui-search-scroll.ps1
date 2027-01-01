@@ -74,8 +74,8 @@ try {
     [void](Invoke-Auto @('screenshot', (Join-Path $shots '13-installed-horizontal-scroll.png')))
 
     $tabs = @(Refs $snap 'tab')
-    if ($tabs.Count -lt 9) { Write-Output $snap; throw 'expected 9 tabs' }
-    [void](Invoke-Auto @('press', $tabs[8], '--settle')) # 来源与安装
+    if ($tabs.Count -lt 10) { Write-Output $snap; throw 'expected 10 tabs' }
+    [void](Invoke-Auto @('press', $tabs[9], '--settle')) # 来源与安装
     $snap = Invoke-Auto @('snapshot', '-i')
     $searchField = RefByLine $snap 'textField' '输入软件名称，大小写不敏感'
     $searchBtn = RefByLine $snap 'button' '搜索'

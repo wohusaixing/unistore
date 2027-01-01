@@ -25,7 +25,7 @@ import (
 
 // Version is the UniStore release version. Release builds override it with:
 // -ldflags "-X unistore/internal/cli.Version=<version>"
-var Version = "0.1.0"
+var Version = "0.1.1"
 
 type App struct {
 	Paths      config.Paths
