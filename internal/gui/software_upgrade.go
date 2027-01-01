@@ -161,7 +161,7 @@ func (a *guiApp) upgradableAppsPane() {
 				}
 				ui.Text(text).Style(s.NoWrap(true))
 			}
-		}).SelectMany(a.selectedUpgrades).HeaderCell(selectionHeaderCell(a.selectedUpgrades, a.upgradeSelectionIDs)).RowLabel(func(row softwareUpgradeRow) string { return row.Name }).Label("可升级软件").Style(fillList)
+		}).SelectMany(a.selectedUpgrades).HeaderCell(selectionHeaderCell(a.selectedUpgrades, a.upgradeSelectionIDs)).RowLabel(func(row softwareUpgradeRow) string { return row.Name }).Label("可升级软件").Style(fillList).Scrollbars(true).ScrollbarAxes(true, true)
 		ui.Text(a.upgradeProgress).Style(s.Of(s.FontSize(13), s.FontWeight(s.Bold), s.TextColor(s.Palette.Accent)))
 		ui.Text(a.upgradeMsg).Style(smallStyle)
 		ui.Row().Style(rowStyle).Children(func() {
